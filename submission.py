@@ -29,9 +29,10 @@ def _exam_domain(instance, exam, instructors, closed):
             if all(t in room_slots[room['id']] for t in range(start, start + duration))]
 def build_domains(instance):
     """Return each exam's domain in the required format and order."""
-    # TODO: Implement this function.
-    raise NotImplementedError('تابع build_domains را در submission.py تکمیل کنید.')
-
+    instructors = _by_id(instance['instructors'])
+    closed = _closed_slots(instance)
+    return {exam['id']: _exam_domain(instance, exam, instructors, closed)
+            for exam in instance['exams']}
 
 def pair_conflicts(instance, a, va, b, vb):
     """Return every violated pair rule in the order defined by the contract."""
