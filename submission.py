@@ -34,11 +34,10 @@ def build_domains(instance):
     return {exam['id']: _exam_domain(instance, exam, instructors, closed)
             for exam in instance['exams']}
 
-def pair_conflicts(instance, a, va, b, vb):
-    """Return every violated pair rule in the order defined by the contract."""
-    # TODO: Implement this function.
-    raise NotImplementedError('تابع pair_conflicts را در submission.py تکمیل کنید.')
-
+def _is_value(value, domain):
+    return (isinstance(value, list) and len(value) == 2
+            and type(value[0]) is int and isinstance(value[1], str)
+            and value in domain)
 
 def evaluate(instance, assignment):
     """Return hard_violations, changed_exams, and cost for a complete assignment."""
