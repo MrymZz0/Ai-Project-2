@@ -39,6 +39,34 @@ def _is_value(value, domain):
             and type(value[0]) is int and isinstance(value[1], str)
             and value in domain)
 
+def pair_conflicts(instance, a, va, b, vb):
+    exams = _by_id(instance['exams'])
+    exam_a, exam_b = exams[a], exams[b]
+    start = {a: va[0], b: vb[0]}
+    end = {a: va[0] + exam_a['duration'], b: vb[0] + exam_b['duration']}
+    overlap = max(start[a], start[b]) < min(end[a], end[b])
+
+    conflicts = []
+    if overlap:
+        if va[1] == vb[1]:
+            conflicts.append('room')
+        if exam_a['instructor'] == exam_b['instructor']:
+            conflicts.append('instructor')
+        if set(exam_a['groups']) & set(exam_b['groups']):
+            conflicts.append('students')
+
+    for rule in instance['min_gaps']:
+        if {rule['a'], rule['b']} == {a, b}:
+            gap = rule['free_slots']
+            if not (end[a] + gap <= start[b] or end[b] + gap <= start[a]):
+                conflicts.append('gap')
+                break
+
+    for rule in instance['precedence']:
+        first, second = rule['before'], rule['after']
+        if {first, second} == {a, b} and end[first] + rule['free_slots'] > start[second]:
+            conflicts.append(f'precedence:{first}>{second}')
+    return conflicts
 def evaluate(instance, assignment):
     """Return hard_violations, changed_exams, and cost for a complete assignment."""
     # TODO: Implement this function.
