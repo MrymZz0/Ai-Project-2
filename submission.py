@@ -67,6 +67,12 @@ def pair_conflicts(instance, a, va, b, vb):
         if {first, second} == {a, b} and end[first] + rule['free_slots'] > start[second]:
             conflicts.append(f'precedence:{first}>{second}')
     return conflicts
+def _check_assignment(assignment, domains):
+    if not isinstance(assignment, dict) or set(assignment) != set(domains):
+        raise ValueError('assignment must contain exactly all exams')
+    for exam, value in assignment.items():
+        if not _is_value(value, domains[exam]):
+            raise ValueError(f'invalid value for exam {exam}: {value!r}')
 def evaluate(instance, assignment):
     """Return hard_violations, changed_exams, and cost for a complete assignment."""
     # TODO: Implement this function.
