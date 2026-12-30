@@ -14,6 +14,19 @@ def _closed_slots(instance):
         closed.setdefault(record['room_id'], set()).update(record['slots'])
     return closed
 
+def _exam_domain(instance, exam, instructors, closed):
+    duration = exam['duration']
+    teacher_slots = set(instructors[exam['instructor']]['available_slots'])
+    common = set(exam['allowed_slots']) & teacher_slots
+    required = set(exam['required_features'])
+    rooms = [r for r in instance['rooms']
+             if r['capacity'] >= exam['students'] and required <= set(r['features'])]
+    room_slots = {r['id']: (common & set(r['available_slots'])) - closed.get(r['id'], set())
+                  for r in rooms}
+    return [[start, room['id']]
+            for start in range(1, instance['num_slots'] - duration + 2)
+            for room in rooms
+            if all(t in room_slots[room['id']] for t in range(start, start + duration))]
 def build_domains(instance):
     """Return each exam's domain in the required format and order."""
     # TODO: Implement this function.
