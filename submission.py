@@ -87,14 +87,19 @@ def evaluate(instance, assignment):
     _check_assignment(assignment, build_domains(instance))
     return _full_metrics(instance, assignment)
 
-def evaluate_move(instance, state, exam, new_value, current_metrics):
-    """Update all metrics by checking only the pairs that include exam.
-
-    current_metrics must describe state before the move. See support/API.md.
-    """
-    # TODO: Implement this function.
-    raise NotImplementedError('تابع evaluate_move را در submission.py تکمیل کنید.')
-
+def _move_metrics(instance, state, exam, new_value, current):
+    old_value = state[exam]
+    if new_value == old_value:
+        return dict(current)
+    hard = current['hard_violations']
+    for other in instance['exams']:
+        v = other['id']
+        if v != exam:
+            hard -= len(pair_conflicts(instance, exam, old_value, v, state[v]))
+            hard += len(pair_conflicts(instance, exam, new_value, v, state[v]))
+    reference = instance['original_schedule'][exam]
+    changed = current['changed_exams'] + (new_value != reference) - (old_value != reference)
+    return _metrics(instance, hard, changed)
 
 def select_mrv(instance, assignment, domains):
     """Return the next exam ID, or None when all exams are assigned."""
