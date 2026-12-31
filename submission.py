@@ -77,6 +77,12 @@ def _metrics(instance, hard, changed):
     n = len(instance['exams'])
     return {'hard_violations': hard, 'changed_exams': changed,
             'cost': (n + 1) * hard + changed}
+def _full_metrics(instance, assignment):
+    ids = [e['id'] for e in instance['exams']]
+    hard = sum(len(pair_conflicts(instance, a, assignment[a], b, assignment[b]))
+               for i, a in enumerate(ids) for b in ids[i + 1:])
+    changed = sum(assignment[e] != instance['original_schedule'][e] for e in ids)
+    return _metrics(instance, hard, changed)
 def evaluate(instance, assignment):
     """Return hard_violations, changed_exams, and cost for a complete assignment."""
     # TODO: Implement this function.
