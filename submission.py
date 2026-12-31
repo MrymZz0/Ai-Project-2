@@ -84,10 +84,8 @@ def _full_metrics(instance, assignment):
     changed = sum(assignment[e] != instance['original_schedule'][e] for e in ids)
     return _metrics(instance, hard, changed)
 def evaluate(instance, assignment):
-    """Return hard_violations, changed_exams, and cost for a complete assignment."""
-    # TODO: Implement this function.
-    raise NotImplementedError('تابع evaluate را در submission.py تکمیل کنید.')
-
+    _check_assignment(assignment, build_domains(instance))
+    return _full_metrics(instance, assignment)
 
 def evaluate_move(instance, state, exam, new_value, current_metrics):
     """Update all metrics by checking only the pairs that include exam.
