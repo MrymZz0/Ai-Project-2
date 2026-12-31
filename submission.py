@@ -73,6 +73,10 @@ def _check_assignment(assignment, domains):
     for exam, value in assignment.items():
         if not _is_value(value, domains[exam]):
             raise ValueError(f'invalid value for exam {exam}: {value!r}')
+def _metrics(instance, hard, changed):
+    n = len(instance['exams'])
+    return {'hard_violations': hard, 'changed_exams': changed,
+            'cost': (n + 1) * hard + changed}
 def evaluate(instance, assignment):
     """Return hard_violations, changed_exams, and cost for a complete assignment."""
     # TODO: Implement this function.
