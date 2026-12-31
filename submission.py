@@ -101,6 +101,15 @@ def _move_metrics(instance, state, exam, new_value, current):
     changed = current['changed_exams'] + (new_value != reference) - (old_value != reference)
     return _metrics(instance, hard, changed)
 
+def evaluate_move(instance, state, exam, new_value, current_metrics):
+    exams = _by_id(instance['exams'])
+    if exam not in exams:
+        raise ValueError(f'unknown exam: {exam!r}')
+    domain = _exam_domain(instance, exams[exam], _by_id(instance['instructors']),
+                          _closed_slots(instance))
+    if not _is_value(new_value, domain):
+        raise ValueError(f'invalid value for exam {exam}: {new_value!r}')
+    return _move_metrics(instance, state, exam, new_value, current_metrics)
 def select_mrv(instance, assignment, domains):
     """Return the next exam ID, or None when all exams are assigned."""
     # TODO: Implement this function.
