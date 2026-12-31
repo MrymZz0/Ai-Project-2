@@ -110,6 +110,12 @@ def evaluate_move(instance, state, exam, new_value, current_metrics):
     if not _is_value(new_value, domain):
         raise ValueError(f'invalid value for exam {exam}: {new_value!r}')
     return _move_metrics(instance, state, exam, new_value, current_metrics)
+
+def _compatible(instance, a, va, b, vb, stats=None):
+    if stats is not None:
+        stats['constraint_checks'] += 1
+    return not pair_conflicts(instance, a, va, b, vb)
+
 def select_mrv(instance, assignment, domains):
     """Return the next exam ID, or None when all exams are assigned."""
     # TODO: Implement this function.
