@@ -275,10 +275,16 @@ def hill_step(instance, state):
     raise NotImplementedError('تابع hill_step را در submission.py تکمیل کنید.')
 
 
-def choose_neighbor(instance, state, rng):
-    """Sample a neighbor uniformly, or return None when there are no neighbors."""
-    # TODO: Implement this function.
-    raise NotImplementedError('تابع choose_neighbor را در submission.py تکمیل کنید.')
+def _neighbor_count(state, domains):
+    return sum(len(domain) - (state[exam] in domain) for exam, domain in domains.items())
+
+
+def _neighbors(state, domains):
+    """Yield (exam, value) moves in exam order, then domain order."""
+    for exam, domain in domains.items():
+        for value in domain:
+            if value != state[exam]:
+                yield exam, value
 
 
 def accept_move(delta, temperature, u):
