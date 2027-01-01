@@ -161,6 +161,31 @@ def forward_check(instance, assignment, domains, assigned_exam):
     """Return pruned domains, or None if a domain is empty."""
     return _forward_check(instance, assignment, domains, assigned_exam)
 
+def ac3(instance, domains):
+
+    result = copy.deepcopy(domains)
+    ids = [e['id'] for e in instance['exams']]
+    if any(not result[x] for x in ids):
+        return None
+    queue = [(x, y) for x in ids for y in ids if x != y]
+    queued = set(queue)
+    head = 0
+    while head < len(queue):
+        x, y = queue[head]
+        head += 1
+        queued.discard((x, y))
+        kept = [vx for vx in result[x]
+                if any(_compatible(instance, x, vx, y, vy) for vy in result[y])]
+        if len(kept) == len(result[x]):
+            continue
+        if not kept:
+            return None
+        result[x] = kept
+        for z in ids:                       # re-check arcs pointing at x
+            if z != x and z != y and (z, x) not in queued:
+                queue.append((z, x))
+                queued.add((z, x))
+    return result
 
 def hill_step(instance, state):
     """Return the best strictly improving neighbor, or None if there is none."""
