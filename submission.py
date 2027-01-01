@@ -116,6 +116,11 @@ def _compatible(instance, a, va, b, vb, stats=None):
         stats['constraint_checks'] += 1
     return not pair_conflicts(instance, a, va, b, vb)
 
+def _consistent(instance, exam, value, assignment, stats=None):
+    return all(_compatible(instance, exam, value, other, other_value, stats)
+               for other, other_value in assignment.items() if other != exam)
+
+
 def select_mrv(instance, assignment, domains):
     """Return the next exam ID, or None when all exams are assigned."""
     # TODO: Implement this function.
