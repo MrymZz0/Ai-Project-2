@@ -293,6 +293,30 @@ def _moved(state, exam, value):
     return result
 
 
+
+def _best_move(instance, state, domains, current):
+    """First neighbor with the minimum cost, or None if there are no neighbors."""
+    best = None
+    for exam, value in _neighbors(state, domains):
+        metrics = _move_metrics(instance, state, exam, value, current)
+        if best is None or metrics['cost'] < best[2]['cost']:
+            best = (exam, value, metrics)
+    return best
+
+
+def _random_move(state, domains, rng):
+    """Uniform move without building the neighborhood; None if it is empty."""
+    total = _neighbor_count(state, domains)
+    if total == 0:
+        return None
+    index = rng.randrange(total)
+    for exam, domain in domains.items():
+        size = len(domain) - (state[exam] in domain)
+        if index < size:
+            return exam, [v for v in domain if v != state[exam]][index]
+        index -= size
+    raise AssertionError('unreachable')
+
 def accept_move(delta, temperature, u):
     """Return a bool. Use a positive, finite temperature and u in [0, 1)."""
     # TODO: Implement this function.
