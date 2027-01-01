@@ -132,6 +132,10 @@ def _select_mrv(instance, assignment, domains, stats=None):
             best_exam, best_count = name, count
     return best_exam
 
+def select_mrv(instance, assignment, domains):
+    """Return the next exam ID, or None when all exams are assigned."""
+    return _select_mrv(instance, assignment, domains)
+
 
 
 def forward_check(instance, assignment, domains, assigned_exam):
