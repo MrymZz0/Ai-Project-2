@@ -133,15 +133,33 @@ def _select_mrv(instance, assignment, domains, stats=None):
     return best_exam
 
 def select_mrv(instance, assignment, domains):
-    """Return the next exam ID, or None when all exams are assigned."""
+
     return _select_mrv(instance, assignment, domains)
 
 
 
+def _forward_check(instance, assignment, domains, assigned_exam, stats=None):
+    """Return a new domain map; the parent's lists are never modified."""
+    value = assignment[assigned_exam]
+    result = copy.deepcopy(domains)
+    result[assigned_exam] = [list(value)]
+    for exam in instance['exams']:
+        name = exam['id']
+        if name in assignment:
+            continue
+        kept = [other for other in result[name]
+                if _compatible(instance, assigned_exam, value, name, other, stats)]
+        if stats is not None:
+            stats['pruned_values'] += len(result[name]) - len(kept)
+        if not kept:
+            return None
+        result[name] = kept
+    return result
+
+
 def forward_check(instance, assignment, domains, assigned_exam):
     """Return pruned domains, or None if a domain is empty."""
-    # TODO: Implement this function.
-    raise NotImplementedError('تابع forward_check را در submission.py تکمیل کنید.')
+    return _forward_check(instance, assignment, domains, assigned_exam)
 
 
 def hill_step(instance, state):
