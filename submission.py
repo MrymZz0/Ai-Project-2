@@ -187,6 +187,88 @@ def ac3(instance, domains):
                 queued.add((z, x))
     return result
 
+
+class _NodeBudget(Exception):
+    pass
+
+
+def _result(status, assignment, reason, metrics, stats, trace):
+    return {'status': status, 'assignment': assignment, 'reason': reason,
+            'metrics': metrics, 'stats': stats, 'trace': trace}
+
+
+def _solve_csp(instance, method, cfg):
+    stats = dict.fromkeys(STAT_NAMES, 0)
+    trace = []
+    use_mrv = 'mrv' in method
+    use_fc = 'fc' in method
+    ids = [e['id'] for e in instance['exams']]
+    domains = build_domains(instance)
+
+    def record(event, **data):
+        if cfg['trace']:
+            trace.append(copy.deepcopy({'event': event, **data}))
+
+    def failed(status, reason):
+        return _result(status, None, reason, None, stats, trace)
+
+    if any(not domains[x] for x in ids):
+        return failed('UNSAT', 'empty_domain')
+
+    if method == 'bt_mrv_fc_ac3':
+        refined = ac3(instance, domains)
+        record('ac3', before=domains, after=refined)
+        if refined is None:
+            return failed('UNSAT', 'ac3_inconsistent')
+        stats['ac3_pruned_values'] = sum(len(domains[x]) - len(refined[x]) for x in ids)
+        domains = refined
+
+    assignment = {}
+
+    def backtrack(current):
+        if stats['nodes'] >= cfg['max_nodes']:
+            raise _NodeBudget
+        stats['nodes'] += 1
+        if len(assignment) == len(ids):
+            return True
+
+        if use_mrv:
+            exam = _select_mrv(instance, assignment, current, stats)
+        else:
+            exam = next(x for x in ids if x not in assignment)
+        record('select', assignment=assignment, domains=current, exam=exam)
+
+        for value in current[exam]:
+            # With forward checking every remaining value is already consistent.
+            if not use_fc and not _consistent(instance, exam, value, assignment, stats):
+                continue
+            assignment[exam] = list(value)
+            record('assign', exam=exam, value=value)
+            child = current
+            if use_fc:
+                child = _forward_check(instance, assignment, current, exam, stats)
+                record('forward_check', exam=exam, assignment=assignment,
+                       before=current, after=child)
+            if child is not None and backtrack(child):
+                return True
+            del assignment[exam]            # `current` is intact: domains restored
+            record('undo', exam=exam)
+
+        stats['backtracks'] += 1
+        return False
+
+    try:
+        found = backtrack(domains)
+    except _NodeBudget:
+        return failed('STOPPED', 'node_budget')
+    if not found:
+        return failed('UNSAT', 'exhausted')
+    solution = {x: assignment[x] for x in ids}
+    return _result('SOLVED', solution, 'feasible', _full_metrics(instance, solution),
+                   stats, trace)
+
+
+
 def hill_step(instance, state):
     """Return the best strictly improving neighbor, or None if there is none."""
     # TODO: Implement this function.
