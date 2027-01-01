@@ -287,6 +287,12 @@ def _neighbors(state, domains):
                 yield exam, value
 
 
+def _moved(state, exam, value):
+    result = copy.deepcopy(state)
+    result[exam] = list(value)
+    return result
+
+
 def accept_move(delta, temperature, u):
     """Return a bool. Use a positive, finite temperature and u in [0, 1)."""
     # TODO: Implement this function.
