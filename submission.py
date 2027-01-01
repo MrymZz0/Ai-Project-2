@@ -120,11 +120,18 @@ def _consistent(instance, exam, value, assignment, stats=None):
     return all(_compatible(instance, exam, value, other, other_value, stats)
                for other, other_value in assignment.items() if other != exam)
 
+def _select_mrv(instance, assignment, domains, stats=None):
+    best_exam, best_count = None, None
+    for exam in instance['exams']:          # input order breaks ties
+        name = exam['id']
+        if name in assignment:
+            continue
+        count = sum(_consistent(instance, name, value, assignment, stats)
+                    for value in domains[name])
+        if best_count is None or count < best_count:
+            best_exam, best_count = name, count
+    return best_exam
 
-def select_mrv(instance, assignment, domains):
-    """Return the next exam ID, or None when all exams are assigned."""
-    # TODO: Implement this function.
-    raise NotImplementedError('تابع select_mrv را در submission.py تکمیل کنید.')
 
 
 def forward_check(instance, assignment, domains, assigned_exam):
