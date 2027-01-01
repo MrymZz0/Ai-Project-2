@@ -295,7 +295,7 @@ def _moved(state, exam, value):
 
 
 def _best_move(instance, state, domains, current):
-    """First neighbor with the minimum cost, or None if there are no neighbors."""
+
     best = None
     for exam, value in _neighbors(state, domains):
         metrics = _move_metrics(instance, state, exam, value, current)
@@ -305,7 +305,7 @@ def _best_move(instance, state, domains, current):
 
 
 def _random_move(state, domains, rng):
-    """Uniform move without building the neighborhood; None if it is empty."""
+
     total = _neighbor_count(state, domains)
     if total == 0:
         return None
@@ -316,6 +316,17 @@ def _random_move(state, domains, rng):
             return exam, [v for v in domain if v != state[exam]][index]
         index -= size
     raise AssertionError('unreachable')
+
+
+def hill_step(instance, state):
+
+    domains = build_domains(instance)
+    _check_assignment(state, domains)
+    current = _full_metrics(instance, state)
+    best = _best_move(instance, state, domains, current)
+    if best is None or best[2]['cost'] >= current['cost']:
+        return None
+    return _moved(state, best[0], best[1])
 
 def accept_move(delta, temperature, u):
     """Return a bool. Use a positive, finite temperature and u in [0, 1)."""
